@@ -19,7 +19,7 @@ import { getTodayISO } from '../utils/dates';
 export const WHATSAPP_TEMPLATE_KEY = '@pockettrim/whatsapp_ready_template';
 
 export const DEFAULT_WHATSAPP_TEMPLATE =
-  'Olá {cliente}! Seu pedido #{numero} no PocketTrim está pronto para retirada. Valor total: {total}. Saldo restante: {saldo}.';
+  'Olá {cliente}! Seu pedido #{numero} está pronto para retirada. Valor total: {total}. Saldo restante: {saldo}.';
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   RECEIVED: 'Recebido',

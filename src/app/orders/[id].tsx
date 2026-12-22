@@ -528,13 +528,24 @@ export default function OrderDetailsScreen() {
         </AppCard>
 
         {/* Avisar cliente */}
-        <AppButton
-          title="Avisar cliente que está pronto"
-          onPress={() => orderService.notifyCustomerReady(order)}
-          variant="success"
-          icon={<MessageCircle color={colors.white} size={18} />}
-          fullWidth
-        />
+        <View style={{ opacity: order.status === 'READY' ? 1 : 0.45 }}>
+          <AppButton
+            title="Avisar cliente que está pronto"
+            onPress={() => {
+              if (order.status !== 'READY') {
+                Alert.alert(
+                  'Atenção',
+                  "Atualize o status para 'Pronto para Retirada' antes de avisar o cliente."
+                );
+                return;
+              }
+              orderService.notifyCustomerReady(order);
+            }}
+            variant="success"
+            icon={<MessageCircle color={colors.white} size={18} />}
+            fullWidth
+          />
+        </View>
       </ScrollView>
 
       {/* Modal Registrar Pagamento */}
