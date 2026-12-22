@@ -2,14 +2,16 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   Modal,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { useRouter } from 'expo-router';
-import { Minus, Plus, Trash2, UserPlus, X } from 'lucide-react-native';
+import { Calendar, Minus, Plus, Trash2, UserPlus, X } from 'lucide-react-native';
 import { AppButton } from '../../components/ui/AppButton';
 import { AppCard } from '../../components/ui/AppCard';
 import { AppInput } from '../../components/ui/AppInput';
@@ -30,6 +32,7 @@ import {
   addDaysFromTodayISO,
   formatDateBR,
   getTodayISO,
+  toLocalDateISO,
 } from '../../utils/dates';
 
 const SERVICE_TYPES: ServiceType[] = ['Barra', 'Zíper', 'Ajuste', 'Reparo', 'Outro'];
@@ -67,6 +70,7 @@ export default function NewOrderScreen() {
   ]);
 
   const [dueDate, setDueDate] = useState(addDaysFromTodayISO(3));
+  const [showDatePicker, setShowDatePicker] = useState(false);
   const [depositText, setDepositText] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('PIX');
   const [notes, setNotes] = useState('');
@@ -419,11 +423,58 @@ export default function NewOrderScreen() {
           <Text
             style={[
               styles.sectionLabel,
-              { color: colors.text, fontSize: fontSizes.subtitle },
+              { color: colors.text, fontSize: fontSizes.subtitle, marginBottom: SPACING.sm },
             ]}
           >
-            Prazo de Entrega: {formatDateBR(dueDate)}
+            Prazo de Entrega
           </Text>
+
+          <TouchableOpacity
+            onPress={() => setShowDatePicker(true)}
+            activeOpacity={0.75}
+            style={[
+              styles.datePickerBtn,
+              { backgroundColor: colors.inputBg, borderColor: colors.border },
+            ]}
+          >
+            <Calendar color={colors.primary} size={20} />
+            <View style={{ marginLeft: SPACING.md, flex: 1 }}>
+              <Text
+                style={{
+                  color: colors.text,
+                  fontSize: fontSizes.subtitle,
+                  fontWeight: '700',
+                }}
+              >
+                {formatDateBR(dueDate)}
+              </Text>
+              <Text
+                style={{
+                  color: colors.textMuted,
+                  fontSize: fontSizes.badge,
+                }}
+              >
+                Toque para escolher no calendário
+              </Text>
+            </View>
+          </TouchableOpacity>
+
+          {showDatePicker ? (
+            <DateTimePicker
+              value={new Date(`${dueDate}T12:00:00`)}
+              mode="date"
+              display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+              minimumDate={new Date()}
+              onChange={(_event, selectedDate) => {
+                if (Platform.OS !== 'ios') {
+                  setShowDatePicker(false);
+                }
+                if (selectedDate) {
+                  setDueDate(toLocalDateISO(selectedDate));
+                }
+              }}
+            />
+          ) : null}
           <View style={styles.shortcutsRow}>
             {dateShortcuts.map((s) => {
               const active = dueDate === s.date;
@@ -691,6 +742,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: SPACING.sm,
+    marginBottom: SPACING.md,
+  },
+  datePickerBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 52,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
     marginBottom: SPACING.md,
   },
   shortcutChip: {
